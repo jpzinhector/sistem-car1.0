@@ -1,0 +1,35 @@
+# Dependências
+node_modules/
+
+# Builds
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Cliente Prisma gerado (rode `npm run db:generate`)
+apps/backend/src/generated/
+
+# Ambiente (nunca versionar segredos)
+.env
+.env.*
+!.env.example
+
+# Uploads locais
+storage/
+uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# SO / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
