@@ -36,6 +36,7 @@ npm run db:deploy             # aplica as migrations
 npm run db:seed               # perfis e permissões
 #   (opcional) defina SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD no .env antes do seed
 #   para criar um administrador principal FICTÍCIO de desenvolvimento
+#   sem acesso (senha divergente ou conta bloqueada)? npm run db:reset-admin
 
 # 4. aplicação (backend + frontend)
 npm run dev

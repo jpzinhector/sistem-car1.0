@@ -44,6 +44,7 @@ npm run db:generate   # gera o cliente Prisma
 npm run db:deploy     # aplica migrations existentes
 npm run db:migrate    # cria/aplica migration em desenvolvimento
 npm run db:seed       # perfis, permissões (+ admin fictício se SEED_ADMIN_* definido)
+npm run db:reset-admin # sincroniza o admin com SEED_ADMIN_* do .env e desbloqueia a conta
 ```
 
 ## Backup (proposta — não implementado)

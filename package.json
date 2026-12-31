@@ -26,6 +26,7 @@
     "db:migrate": "npm run prisma:migrate -w apps/backend",
     "db:deploy": "npm run prisma:deploy -w apps/backend",
     "db:seed": "npm run prisma:seed -w apps/backend",
+    "db:reset-admin": "npm run prisma:reset-admin -w apps/backend",
     "db:studio": "npm run prisma:studio -w apps/backend",
     "docker:up": "docker compose up -d --build",
     "docker:down": "docker compose down",

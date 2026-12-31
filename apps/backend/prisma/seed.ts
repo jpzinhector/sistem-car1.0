@@ -1,10 +1,10 @@
 /**
  * Seed de desenvolvimento. Cria perfis, permissões e matriz de acesso (idempotente).
- * Um administrador principal FICTÍCIO só é criado se SEED_ADMIN_EMAIL e
- * SEED_ADMIN_PASSWORD estiverem definidos no ambiente. Nenhuma credencial é versionada.
+ * O administrador principal só é criado se SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD
+ * estiverem definidos no ambiente. Nenhuma credencial é versionada nem exibida.
+ * Com `--reset-admin` (npm run db:reset-admin), apenas recupera o acesso do administrador.
  */
 import { PrismaPg } from '@prisma/adapter-pg';
-import { hash } from 'argon2';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import {
   ALL_PERMISSIONS,
@@ -12,6 +12,7 @@ import {
   ROLE_PERMISSIONS,
   type RoleCode,
 } from '../src/modules/permissions/permissions.catalog.js';
+import { ensureAdmin, readAdminCredentials, resetAdmin } from './seed-admin.js';
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error('DATABASE_URL não definida');
@@ -19,6 +20,16 @@ if (!connectionString) throw new Error('DATABASE_URL não definida');
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 
 async function main(): Promise<void> {
+  // Valida antes de qualquer escrita no banco.
+  const credentials = readAdminCredentials(process.env);
+
+  if (process.argv.includes('--reset-admin')) {
+    if (!credentials) throw new Error('Defina SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD no .env');
+    await resetAdmin(prisma, credentials);
+    console.log('Administrador sincronizado com o .env: senha atualizada e conta desbloqueada.');
+    return;
+  }
+
   for (const code of ALL_PERMISSIONS) {
     await prisma.permission.upsert({
       where: { code },
@@ -42,21 +53,17 @@ async function main(): Promise<void> {
     });
   }
 
-  const email = process.env.SEED_ADMIN_EMAIL?.toLowerCase();
-  const password = process.env.SEED_ADMIN_PASSWORD;
-  if (email && password) {
-    const role = await prisma.role.findUniqueOrThrow({ where: { code: 'SUPER_ADMIN' } });
-    await prisma.user.upsert({
-      where: { email },
-      update: {},
-      create: {
-        name: 'Administrador (seed)',
-        email,
-        passwordHash: await hash(password),
-        roleId: role.id,
-      },
-    });
-    console.log(`Administrador principal de desenvolvimento garantido: ${email}`);
+  if (credentials) {
+    const { created, warnings } = await ensureAdmin(prisma, credentials);
+    console.log(
+      created
+        ? 'Administrador principal criado.'
+        : 'Administrador principal já existe: conta não alterada.',
+    );
+    for (const warning of warnings) console.warn(`ATENÇÃO: ${warning}.`);
+    if (warnings.length > 0) {
+      console.warn('Para aplicar as credenciais do .env, execute: npm run db:reset-admin');
+    }
   } else {
     console.log('SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD não definidos: nenhum usuário criado.');
   }
